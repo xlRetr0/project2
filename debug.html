@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debug Audio — Vercel</title>
+<style>body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#0b0b10;color:#fff;margin:0}
+.wrap{max-width:840px;margin:0 auto;padding:24px;display:grid;gap:18px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px}
+button{padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+.status{font-family:ui-monospace,monospace;white-space:pre-wrap;background:#0f1320;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.12)}
+</style></head><body>
+<div class="wrap">
+<h1>Diagnóstico de audio</h1>
+<p>Este archivo prueba que <code>/the-first-time.mp3</code> exista y se pueda reproducir.</p>
+<div class="card">
+  <button id="check">Comprobar HEAD</button>
+  <div id="net" class="status">Esperando…</div>
+</div>
+<div class="card">
+  <button id="play">▶️ Tocar para reproducir</button>
+  <div id="playStatus" class="status">Aún sin reproducir.</div>
+  <audio id="aud" src="/the-first-time.mp3" preload="auto" playsinline></audio>
+</div>
+</div>
+<script>
+  const net=document.getElementById('net'), aud=document.getElementById('aud'), ps=document.getElementById('playStatus');
+  document.getElementById('check').onclick=async()=>{
+    net.textContent='Comprobando…';
+    try{const r=await fetch('/the-first-time.mp3',{method:'HEAD'});
+      net.textContent=`status: ${r.status} ${r.statusText}\nContent-Type: ${r.headers.get('content-type')}`;
+    }catch(e){ net.textContent='Error: '+(e&&e.message); }
+  };
+  ['loadedmetadata','canplay','playing','pause','error'].forEach(ev=>aud.addEventListener(ev,()=>{
+    ps.textContent+=`\n[${new Date().toLocaleTimeString()}] ${ev}`+(aud.error?` | code=${aud.error.code}`:'');
+  }));
+  document.getElementById('play').onclick=()=>{ ps.textContent='Intentando…'; aud.volume=.1; aud.play().catch(e=>ps.textContent+='\nERROR: '+e.message); };
+</script>
+</body></html>
